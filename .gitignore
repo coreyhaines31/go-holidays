@@ -1,0 +1,5 @@
+/holidays
+/bin/
+*.exe
+*.test
+*.out
