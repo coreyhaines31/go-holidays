@@ -81,31 +81,31 @@ func TestJSON(t *testing.T) {
 
 func TestBadInputExits2(t *testing.T) {
 	expect(t, []string{"check", "XX", "2026-01-01"}, result{2, "", "holidays: unsupported country `XX`: use one of US, GB, CA, DE, AU, FR, JP\n"})
-	for args, message := range map[string]string{
-		"check US 2026-02-30":                                  "invalid date `2026-02-30`: day does not exist in that month",
-		"check US 26-01-01":                                    "invalid date `26-01-01`: expected YYYY-MM-DD",
-		"check US 0000-01-01":                                  "invalid date `0000-01-01`: year must be between 1 and 9999",
-		"check US 2026-13-01":                                  "invalid date `2026-13-01`: month must be between 01 and 12",
-		"check US 1999-12-31":                                  "year 1999 is outside the supported range 2000 to 2099",
-		"list US 1999":                                         "year 1999 is outside the supported range 2000 to 2099",
-		"list US":                                              "expected: holidays list COUNTRY YEAR",
-		"list US 2026 extra":                                   "expected: holidays list COUNTRY YEAR",
-		"countries x":                                          "expected: holidays countries",
-		"add-business-days US 2026-01-01 x":                    "invalid number of days `x`: expected a whole number",
-		"add-business-days US 2026-01-01 1_0":                  "invalid number of days `1_0`: expected a whole number",
-		"add-business-days US 2026-01-01 -":                    "invalid number of days `-`: expected a whole number",
-		"add-business-days US 2099-12-30 10":                   "the result leaves the supported years 2000 to 2099",
-		"add-business-days US 2026-01-01 -9223372036854775808": "the result leaves the supported years 2000 to 2099",
-		"add-business-days US 2026-01-01 9223372036854775808":  "invalid number of days `9223372036854775808`: expected a whole number",
-		"business-days-between US 2026-01-01 1999-01-01":       "year 1999 is outside the supported range 2000 to 2099",
-		"list US 2026x":                                        "invalid year `2026x`: expected a whole number",
-		"frob":                                                 "unknown command `frob`; run `holidays --help`",
-		"-":                                                    "unknown command `-`; run `holidays --help`",
-		"--nope countries":                                     "unknown option `--nope`; run `holidays --help`",
-		"a b --x --y":                                          "unknown option `--x`; run `holidays --help`",
-		"add-business-days US 2026-01-01 --":                   "unknown option `--`; run `holidays --help`",
+	for _, tc := range []struct{ args, message string }{
+		{"check US 2026-02-30", "invalid date `2026-02-30`: day does not exist in that month"},
+		{"check US 26-01-01", "invalid date `26-01-01`: expected YYYY-MM-DD"},
+		{"check US 0000-01-01", "invalid date `0000-01-01`: year must be between 1 and 9999"},
+		{"check US 2026-13-01", "invalid date `2026-13-01`: month must be between 01 and 12"},
+		{"check US 1999-12-31", "year 1999 is outside the supported range 2000 to 2099"},
+		{"list US 1999", "year 1999 is outside the supported range 2000 to 2099"},
+		{"list US", "expected: holidays list COUNTRY YEAR"},
+		{"list US 2026 extra", "expected: holidays list COUNTRY YEAR"},
+		{"countries x", "expected: holidays countries"},
+		{"add-business-days US 2026-01-01 x", "invalid number of days `x`: expected a whole number"},
+		{"add-business-days US 2026-01-01 1_0", "invalid number of days `1_0`: expected a whole number"},
+		{"add-business-days US 2026-01-01 -", "invalid number of days `-`: expected a whole number"},
+		{"add-business-days US 2099-12-30 10", "the result leaves the supported years 2000 to 2099"},
+		{"add-business-days US 2026-01-01 -9223372036854775808", "the result leaves the supported years 2000 to 2099"},
+		{"add-business-days US 2026-01-01 9223372036854775808", "invalid number of days `9223372036854775808`: expected a whole number"},
+		{"business-days-between US 2026-01-01 1999-01-01", "year 1999 is outside the supported range 2000 to 2099"},
+		{"list US 2026x", "invalid year `2026x`: expected a whole number"},
+		{"frob", "unknown command `frob`; run `holidays --help`"},
+		{"-", "unknown command `-`; run `holidays --help`"},
+		{"--nope countries", "unknown option `--nope`; run `holidays --help`"},
+		{"a b --x --y", "unknown option `--x`; run `holidays --help`"},
+		{"add-business-days US 2026-01-01 --", "unknown option `--`; run `holidays --help`"},
 	} {
-		expect(t, strings.Fields(args), result{2, "", "holidays: " + message + "\n"})
+		expect(t, strings.Fields(tc.args), result{2, "", "holidays: " + tc.message + "\n"})
 	}
 	expect(t, nil, result{2, "", "holidays: missing command; run `holidays --help`\n"})
 	expect(t, []string{"--json", "check", "US", "2026-02-30"}, result{2, `{"error":"invalid_date","message":"invalid date ` + "`2026-02-30`" + `: day does not exist in that month"}` + "\n", ""})
